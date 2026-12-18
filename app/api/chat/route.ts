@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
-import { anthropicKey } from "@/lib/anthropic-key";
+import { anthropicKey, claudeClient } from "@/lib/anthropic-key";
 
 export const runtime = "nodejs";
 
@@ -48,7 +48,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "Requête invalide" }, { status: 400 });
   }
 
-  const client = new Anthropic({ apiKey: anthropicKey() });
+  const client = claudeClient();
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream({
@@ -83,9 +83,11 @@ export async function POST(req: Request) {
 function messageErreur(e: unknown): string {
   const status = e instanceof Anthropic.APIError ? e.status : undefined;
   const detail = e instanceof Error ? e.message : String(e);
-  if (status === 401) return "(Configuration : la clé ANTHROPIC_API_KEY est invalide. Vérifie-la dans Vercel.)";
+  if (status === 401) return "(Configuration : la clé ANTHROPIC_API_KEY est refusée. Ouvre /api/diag pour le détail.)";
   if (status === 403) return "(Configuration : cette clé n'a pas accès au modèle demandé.)";
   if (status === 404) return `(Configuration : le modèle « ${MODEL} » est introuvable.)`;
+  if (status === 400 && /workspace/i.test(detail))
+    return "(Configuration : cette clé demande un identifiant d'espace de travail. Ajoute ANTHROPIC_WORKSPACE_ID dans Vercel, ou crée une clé « Not linked ».)";
   if (status === 400 && /credit|balance|billing/i.test(detail))
     return "(Configuration : crédit Anthropic insuffisant. Ajoute du crédit sur console.anthropic.com > Billing.)";
   if (status === 429) return "(Trop de demandes en même temps. Réessaie dans une minute.)";
