@@ -63,6 +63,10 @@ export default async function Home() {
       </div>
 
       <CrisisCard />
+
+      <p className="muted small" style={{ textAlign: "center" }}>
+        <Link href="/confidentialite">Politique de confidentialité</Link>
+      </p>
     </div>
   );
 }

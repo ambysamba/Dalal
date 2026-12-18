@@ -133,7 +133,8 @@ export default function LoginPage() {
             <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} style={{ width: "auto", marginTop: 4 }} />
             <span className="small">
               Je comprends que Dalal est un outil de bien-être et ne remplace pas un médecin ou un psychologue,
-              et j'accepte que mes données de suivi soient enregistrées de façon privée sur mon compte.
+              et j'accepte que mes données de suivi soient enregistrées de façon privée sur mon compte, selon la{" "}
+              <a href="/confidentialite" target="_blank">politique de confidentialité</a>.
             </span>
           </label>
         )}
@@ -162,6 +163,9 @@ export default function LoginPage() {
           {mode === "login" ? "Pas encore de compte ? S'inscrire" : "Déjà un compte ? Se connecter"}
         </button>
       </form>
+      <p className="muted small" style={{ textAlign: "center", marginTop: "1rem" }}>
+        <a href="/confidentialite">Politique de confidentialité</a>
+      </p>
     </main>
   );
 }
