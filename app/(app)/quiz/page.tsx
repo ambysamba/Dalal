@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { QUIZZES, type Quiz } from "@/lib/quizzes";
 import { createClient } from "@/lib/supabase/client";
@@ -70,6 +71,23 @@ export default function QuizPage() {
             </button>
           );
         })}
+
+        <div style={{ marginTop: "0.75rem" }}>
+          <h2>Jeux apaisants</h2>
+          <p className="muted small" style={{ margin: 0 }}>Quelques minutes pour faire une pause.</p>
+        </div>
+        <div className="grid2">
+          <Link href="/quiz/bulles" className="tile">
+            <span className="emoji">🫧</span>
+            <strong>Papier bulle</strong>
+            <span className="muted small">Éclate des bulles, relâche la pression</span>
+          </Link>
+          <Link href="/quiz/memory" className="tile">
+            <span className="emoji">🃏</span>
+            <strong>Memory zen</strong>
+            <span className="muted small">Retrouve les paires, sans chrono</span>
+          </Link>
+        </div>
       </div>
     );
   }
