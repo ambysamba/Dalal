@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
+import { anthropicKey } from "@/lib/anthropic-key";
 
 export const runtime = "nodejs";
 
@@ -30,7 +31,7 @@ export async function POST(req: Request) {
   } = await supabase.auth.getUser();
   if (!user) return Response.json({ error: "Non connecté" }, { status: 401 });
 
-  if (!process.env.ANTHROPIC_API_KEY) {
+  if (!anthropicKey()) {
     return Response.json({ error: "Le chatbot n'est pas encore configuré (clé API manquante)." }, { status: 503 });
   }
 
@@ -47,7 +48,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "Requête invalide" }, { status: 400 });
   }
 
-  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY!.trim() });
+  const client = new Anthropic({ apiKey: anthropicKey() });
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream({
