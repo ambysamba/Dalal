@@ -3,7 +3,7 @@ import Link from "next/link";
 export const metadata = { title: "Politique de confidentialité — Dalal" };
 
 const MAJ = "18 décembre 2026";
-const CONTACT = "contact@distera.tech"; // à adapter
+const CONTACT = "devassist@gmail.com";
 
 export default function Confidentialite() {
   return (
