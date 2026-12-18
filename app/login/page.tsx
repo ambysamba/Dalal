@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -13,12 +13,35 @@ export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [prenom, setPrenom] = useState("");
+  const [nom, setNom] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [accept, setAccept] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("erreur") === "lien") {
+      setError("Ce lien a expiré ou a déjà été utilisé. Redemande-en un nouveau.");
+    }
+  }, []);
+
+  async function motDePasseOublie() {
+    setError(null);
+    setInfo(null);
+    if (!email) {
+      setError("Écris d'abord ton email dans le champ ci-dessus.");
+      return;
+    }
+    setLoading(true);
+    const { error } = await createClient().auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+    });
+    setLoading(false);
+    if (error) setError("Envoi impossible pour le moment. Réessaie dans une minute.");
+    else setInfo("Si un compte existe avec cet email, tu vas recevoir un lien pour choisir un nouveau mot de passe.");
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -44,7 +67,10 @@ export default function LoginPage() {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { prenom: prenom.trim() } },
+          options: {
+            data: { prenom: prenom.trim(), nom: nom.trim() },
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
+          },
         });
         if (error) throw error;
         if (data.session) {
@@ -75,9 +101,15 @@ export default function LoginPage() {
         <h2>{mode === "login" ? "Connexion" : "Créer un compte"}</h2>
 
         {mode === "signup" && (
-          <div>
-            <label htmlFor="prenom">Prénom</label>
-            <input id="prenom" value={prenom} onChange={(e) => setPrenom(e.target.value)} autoComplete="given-name" required />
+          <div className="grid2">
+            <div>
+              <label htmlFor="prenom">Prénom</label>
+              <input id="prenom" value={prenom} onChange={(e) => setPrenom(e.target.value)} autoComplete="given-name" required />
+            </div>
+            <div>
+              <label htmlFor="nom">Nom</label>
+              <input id="nom" value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="family-name" required />
+            </div>
           </div>
         )}
         <div>
@@ -104,6 +136,12 @@ export default function LoginPage() {
               et j'accepte que mes données de suivi soient enregistrées de façon privée sur mon compte.
             </span>
           </label>
+        )}
+
+        {mode === "login" && (
+          <button type="button" className="btn ghost small" style={{ alignSelf: "flex-end", padding: 0 }} onClick={motDePasseOublie}>
+            Mot de passe oublié ?
+          </button>
         )}
 
         {error && <div className="alert error">{error}</div>}

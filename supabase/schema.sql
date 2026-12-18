@@ -4,6 +4,7 @@
 create table if not exists public.profiles (
   id uuid primary key references auth.users on delete cascade,
   prenom text,
+  nom text,
   created_at timestamptz default now()
 );
 
@@ -28,6 +29,9 @@ create table if not exists public.quiz_results (
   max_score smallint not null,
   created_at timestamptz default now()
 );
+
+-- Migration : ajoute la colonne nom si la table existait déjà
+alter table public.profiles add column if not exists nom text;
 
 create index if not exists health_entries_user_date on public.health_entries (user_id, date);
 create index if not exists quiz_results_user on public.quiz_results (user_id, created_at);
@@ -60,8 +64,8 @@ create policy "quiz: insert perso" on public.quiz_results for insert with check 
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, prenom)
-  values (new.id, new.raw_user_meta_data ->> 'prenom');
+  insert into public.profiles (id, prenom, nom)
+  values (new.id, new.raw_user_meta_data ->> 'prenom', new.raw_user_meta_data ->> 'nom');
   return new;
 end;
 $$;
