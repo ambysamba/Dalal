@@ -38,7 +38,7 @@ npm run dev                  # http://localhost:3000
 2. Sur Vercel : *Add New > Project* → importe le dépôt.
 3. Dans *Environment Variables*, ajoute :
    - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (ou `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
    - `ANTHROPIC_API_KEY`
    - (optionnel) `DALAL_MODEL` — par défaut `claude-haiku-5-5`
 4. *Deploy*. Chaque `git push` redéploie automatiquement.
