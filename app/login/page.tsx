@@ -23,8 +23,12 @@ export default function LoginPage() {
   const [info, setInfo] = useState<string | null>(null);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("erreur") === "lien") {
-      setError("Ce lien a expiré ou a déjà été utilisé. Redemande-en un nouveau.");
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("erreur") === "lien") {
+      setError("Ce lien a expiré ou a déjà été utilisé. Redemande-en un nouveau avec « Mot de passe oublié ? ».");
+    }
+    if (q.get("info") === "mdp") {
+      setInfo("Mot de passe modifié ✅ Connecte-toi avec ton nouveau mot de passe.");
     }
   }, []);
 

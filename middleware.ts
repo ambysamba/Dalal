@@ -2,9 +2,23 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_URL, SUPABASE_KEY } from "@/lib/env";
 
-const PUBLIC_PATHS = ["/login", "/auth/", "/confidentialite", "/manifest.webmanifest", "/sw.js"];
+const PUBLIC_PATHS = ["/login", "/auth/", "/confidentialite", "/api/diag", "/manifest.webmanifest", "/sw.js"];
 
 export async function middleware(request: NextRequest) {
+  const sp = request.nextUrl.searchParams;
+  if (!request.nextUrl.pathname.startsWith("/auth/")) {
+    if (sp.get("code")) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/auth/callback";
+      return NextResponse.redirect(url);
+    }
+    if (sp.get("token_hash") && sp.get("type")) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/auth/confirm";
+      return NextResponse.redirect(url);
+    }
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

@@ -19,8 +19,15 @@ export default function ResetPasswordPage() {
     setLoading(true);
     const { error } = await createClient().auth.updateUser({ password });
     setLoading(false);
-    if (error) return setError("Impossible de modifier le mot de passe. Redemande un lien depuis la page de connexion.");
-    router.replace("/");
+    if (error) {
+      return setError(
+        /same|different/i.test(error.message)
+          ? "Choisis un mot de passe différent de l'ancien."
+          : "Ton lien a expiré. Redemande « Mot de passe oublié ? » depuis la page de connexion."
+      );
+    }
+    await createClient().auth.signOut();
+    router.replace("/login?info=mdp");
     router.refresh();
   }
 
@@ -28,6 +35,7 @@ export default function ResetPasswordPage() {
     <main className="container" style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", justifyContent: "center" }}>
       <form onSubmit={onSubmit} className="card stack" style={{ maxWidth: 420, width: "100%", margin: "0 auto" }}>
         <h2>Nouveau mot de passe</h2>
+        <p className="muted small" style={{ margin: 0 }}>Choisis un nouveau mot de passe (8 caractères minimum), puis reconnecte-toi.</p>
         <div>
           <label htmlFor="p1">Nouveau mot de passe</label>
           <PasswordInput id="p1" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
