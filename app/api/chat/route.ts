@@ -45,7 +45,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "Requête invalide" }, { status: 400 });
   }
 
-  const client = new Anthropic();
+  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY!.trim() });
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream({
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
         }
       } catch (e) {
         console.error("chat error", e);
-        controller.enqueue(encoder.encode("\n\n(Désolé, je n'arrive pas à répondre pour le moment. Réessaie dans un instant.)"));
+        controller.enqueue(encoder.encode("\n\n" + messageErreur(e)));
       } finally {
         controller.close();
       }
@@ -74,4 +74,18 @@ export async function POST(req: Request) {
   return new Response(stream, {
     headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
   });
+}
+
+// Message lisible selon la cause (visible dans le chat pendant la phase de test)
+function messageErreur(e: unknown): string {
+  const status = e instanceof Anthropic.APIError ? e.status : undefined;
+  const detail = e instanceof Error ? e.message : String(e);
+  if (status === 401) return "(Configuration : la clé ANTHROPIC_API_KEY est invalide. Vérifie-la dans Vercel.)";
+  if (status === 403) return "(Configuration : cette clé n'a pas accès au modèle demandé.)";
+  if (status === 404) return `(Configuration : le modèle « ${MODEL} » est introuvable.)`;
+  if (status === 400 && /credit|balance|billing/i.test(detail))
+    return "(Configuration : crédit Anthropic insuffisant. Ajoute du crédit sur console.anthropic.com > Billing.)";
+  if (status === 429) return "(Trop de demandes en même temps. Réessaie dans une minute.)";
+  if (status === 529 || status === 503) return "(Le service est surchargé. Réessaie dans un instant.)";
+  return `(Désolé, je n'arrive pas à répondre pour le moment. Code : ${status ?? "réseau"})`;
 }
