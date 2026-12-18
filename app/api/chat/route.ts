@@ -6,6 +6,8 @@ export const runtime = "nodejs";
 const MODEL = process.env.DALAL_MODEL || "claude-haiku-5-5";
 const MAX_MESSAGES = 30;
 const MAX_CHARS = 2000;
+// Séparateur invisible : le client sait que la suite est une erreur (non enregistrée)
+const ERR = "\u001E";
 
 const SYSTEM = `Tu es Dalal, un compagnon d'écoute bienveillant dans une application de bien-être au Sénégal.
 
@@ -64,7 +66,7 @@ export async function POST(req: Request) {
         }
       } catch (e) {
         console.error("chat error", e);
-        controller.enqueue(encoder.encode("\n\n" + messageErreur(e)));
+        controller.enqueue(encoder.encode(ERR + messageErreur(e)));
       } finally {
         controller.close();
       }

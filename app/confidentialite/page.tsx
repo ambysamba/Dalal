@@ -29,9 +29,10 @@ export default function Confidentialite() {
           <p><b>Suivi santé :</b> les mesures que tu choisis de saisir — tension artérielle, poids, taille, heures de sommeil, quantité d'eau.</p>
           <p><b>Quiz :</b> le score de chaque quiz et sa date (pas le détail de tes réponses).</p>
           <p>
-            <b>Conversations avec le chatbot :</b> elles ne sont <b>pas enregistrées</b> dans notre base de données.
-            Chaque message est transmis à notre fournisseur d'IA uniquement pour générer la réponse, puis la
-            conversation disparaît quand tu fermes la page ou appuies sur « Effacer ».
+            <b>Conversations avec le chatbot :</b> tes messages et les réponses de Dalal sont
+            enregistrés sur ton compte pour que tu puisses retrouver ton historique. Toi seul(e) peux les consulter.
+            Tu peux supprimer une conversation à tout moment depuis l'onglet « Parler » → « Historique » : elle est alors
+            effacée définitivement. Les échanges qui échouent (erreur technique) ne sont pas enregistrés.
           </p>
           <p><b>Sons :</b> générés directement sur ton appareil, aucune donnée n'est collectée.</p>
           <p>Nous ne collectons ni ta localisation, ni tes contacts, ni tes photos, et nous n'utilisons aucun traceur publicitaire.</p>
@@ -41,7 +42,7 @@ export default function Confidentialite() {
           <h2>3. Pourquoi nous les utilisons</h2>
           <p>
             Uniquement pour faire fonctionner l'application : te connecter, afficher ton historique et tes graphiques,
-            et répondre à tes messages. Tes données ne sont <b>jamais vendues</b>, ni utilisées pour de la publicité.
+            répondre à tes messages et te permettre de retrouver tes conversations passées. Tes données ne sont <b>jamais vendues</b>, ni utilisées pour de la publicité.
           </p>
           <p>Base légale : ton consentement, donné lors de la création du compte. Tu peux le retirer à tout moment en demandant la suppression de ton compte.</p>
         </div>
@@ -57,7 +58,7 @@ export default function Confidentialite() {
 
         <div className="card stack">
           <h2>5. Durée de conservation</h2>
-          <p>Tes données sont conservées tant que ton compte existe. Tu peux supprimer une mesure à tout moment depuis l'écran Suivi. Pour supprimer ton compte et toutes tes données, écris-nous à <a href={`mailto:${CONTACT}`}>{CONTACT}</a> : la suppression est faite sous 30 jours.</p>
+          <p>Tes données sont conservées tant que ton compte existe. Tu peux supprimer une mesure depuis l'écran Suivi et une conversation depuis l'historique du chat, à tout moment. Pour supprimer ton compte et toutes tes données, écris-nous à <a href={`mailto:${CONTACT}`}>{CONTACT}</a> : la suppression est faite sous 30 jours.</p>
         </div>
 
         <div className="card stack">

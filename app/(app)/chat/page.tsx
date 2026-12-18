@@ -1,12 +1,15 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import CrisisCard from "@/components/CrisisCard";
+import { createClient } from "@/lib/supabase/client";
 
 type Msg = { role: "user" | "assistant"; content: string };
+type Conv = { id: string; titre: string; updated_at: string };
 
 // Repérage simple de mots de détresse pour afficher immédiatement les numéros d'urgence,
 // en plus de la consigne donnée au modèle.
 const DETRESSE = /suicid|me tuer|en finir|mourir|plus envie de vivre|me faire du mal|me couper|disparaître pour toujours|envie de disparaître/i;
+const ERR = "\u001E"; // marqueur d'erreur envoyé par l'API
 
 const ACCUEIL: Msg = {
   role: "assistant",
@@ -16,16 +19,81 @@ const ACCUEIL: Msg = {
 
 const SUGGESTIONS = ["Je me sens stressé(e)", "J'ai du mal à dormir", "Je me sens seul(e)", "Je veux juste parler"];
 
+function dateCourte(iso: string) {
+  const d = new Date(iso);
+  const auj = new Date();
+  if (d.toDateString() === auj.toDateString()) return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+}
+
 export default function ChatPage() {
+  const supabase = useRef(createClient()).current;
   const [messages, setMessages] = useState<Msg[]>([ACCUEIL]);
+  const [convId, setConvId] = useState<string | null>(null);
+  const [convs, setConvs] = useState<Conv[]>([]);
+  const [vue, setVue] = useState<"chat" | "historique">("chat");
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [alerte, setAlerte] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
+  const chargerConvs = useCallback(async () => {
+    const { data } = await supabase
+      .from("conversations")
+      .select("id, titre, updated_at")
+      .order("updated_at", { ascending: false })
+      .limit(50);
+    setConvs(data ?? []);
+  }, [supabase]);
+
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    chargerConvs();
+  }, [chargerConvs]);
+
+  useEffect(() => {
+    if (vue === "chat") endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, vue]);
+
+  function nouvelle() {
+    setMessages([ACCUEIL]);
+    setConvId(null);
+    setAlerte(false);
+    setVue("chat");
+  }
+
+  async function ouvrir(c: Conv) {
+    const { data } = await supabase
+      .from("messages")
+      .select("role, content")
+      .eq("conversation_id", c.id)
+      .order("id", { ascending: true });
+    const msgs = (data as Msg[]) ?? [];
+    setMessages([ACCUEIL, ...msgs]);
+    setConvId(c.id);
+    setAlerte(msgs.some((m) => (m.role === "user" && DETRESSE.test(m.content)) || /1515/.test(m.content)));
+    setVue("chat");
+  }
+
+  async function supprimer(id: string) {
+    if (!window.confirm("Supprimer définitivement cette conversation ?")) return;
+    await supabase.from("conversations").delete().eq("id", id);
+    if (id === convId) nouvelle();
+    chargerConvs();
+  }
+
+  async function sauver(id: string | null, premierMessage: string, nouveaux: Msg[]): Promise<string | null> {
+    let cid = id;
+    if (!cid) {
+      const titre = premierMessage.length > 60 ? premierMessage.slice(0, 57) + "…" : premierMessage;
+      const { data, error } = await supabase.from("conversations").insert({ titre }).select("id").single();
+      if (error || !data) return null;
+      cid = data.id as string;
+      setConvId(cid);
+    }
+    await supabase.from("messages").insert(nouveaux.map((m) => ({ conversation_id: cid, role: m.role, content: m.content })));
+    await supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", cid);
+    return cid;
+  }
 
   async function send(text: string) {
     const content = text.trim();
@@ -52,9 +120,18 @@ export default function ChatPage() {
         const { value, done } = await reader.read();
         if (done) break;
         acc += dec.decode(value, { stream: true });
-        setMessages([...next, { role: "assistant", content: acc }]);
+        setMessages([...next, { role: "assistant", content: acc.replace(ERR, "\n\n") }]);
       }
       if (/1515/.test(acc)) setAlerte(true);
+      // On n'enregistre que les échanges réussis
+      if (!acc.includes(ERR) && acc.trim()) {
+        const isFirst = !convId;
+        await sauver(convId, content, [
+          { role: "user", content },
+          { role: "assistant", content: acc },
+        ]);
+        if (isFirst) chargerConvs();
+      }
     } catch (e) {
       setMessages([
         ...next,
@@ -65,20 +142,49 @@ export default function ChatPage() {
     }
   }
 
+  if (vue === "historique") {
+    return (
+      <div className="stack">
+        <div className="header-row">
+          <h1 style={{ margin: 0 }}>Historique</h1>
+          <button className="btn small" onClick={nouvelle}>+ Nouvelle</button>
+        </div>
+        <p className="muted small" style={{ margin: 0 }}>Tes conversations sont privées : toi seul(e) peux les voir. Tu peux les supprimer à tout moment.</p>
+        {convs.length === 0 ? (
+          <div className="card muted">Aucune conversation pour l'instant.</div>
+        ) : (
+          <div className="stack" style={{ gap: "0.5rem" }}>
+            {convs.map((c) => (
+              <div key={c.id} className="option" style={{ display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.4rem 0.4rem 0.4rem 1rem", borderColor: c.id === convId ? "var(--primary)" : undefined }}>
+                <button onClick={() => ouvrir(c)} style={{ all: "unset", cursor: "pointer", flex: 1, minWidth: 0, padding: "0.4rem 0" }}>
+                  <div style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.titre}</div>
+                  <div className="muted small">{dateCourte(c.updated_at)}</div>
+                </button>
+                <button className="btn ghost small" onClick={() => supprimer(c.id)} aria-label={`Supprimer « ${c.titre} »`}>🗑</button>
+              </div>
+            ))}
+          </div>
+        )}
+        <button className="btn secondary block" onClick={() => setVue("chat")}>← Retour au chat</button>
+      </div>
+    );
+  }
+
   return (
     <div className="stack" style={{ paddingBottom: "5rem" }}>
       <div className="header-row">
         <div>
           <h1>Parler</h1>
           <p className="muted small" style={{ margin: 0 }}>
-            Dalal est une IA d'écoute, pas un psychologue. La conversation n'est pas enregistrée.
+            Dalal est une IA d'écoute, pas un psychologue. Tes conversations sont enregistrées de façon privée.
           </p>
         </div>
-        {messages.length > 1 && (
-          <button className="btn ghost small" onClick={() => { setMessages([ACCUEIL]); setAlerte(false); }}>
-            Effacer
-          </button>
-        )}
+        <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
+          <button className="btn ghost small" onClick={() => { chargerConvs(); setVue("historique"); }} aria-label="Historique">🕘 Historique</button>
+          {messages.length > 1 && (
+            <button className="btn ghost small" onClick={nouvelle} aria-label="Nouvelle conversation">＋</button>
+          )}
+        </div>
       </div>
 
       {alerte && <CrisisCard compact />}
