@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import PasswordInput from "@/components/PasswordInput";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -29,11 +30,11 @@ export default function ResetPasswordPage() {
         <h2>Nouveau mot de passe</h2>
         <div>
           <label htmlFor="p1">Nouveau mot de passe</label>
-          <input id="p1" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
+          <PasswordInput id="p1" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
         </div>
         <div>
           <label htmlFor="p2">Confirme le mot de passe</label>
-          <input id="p2" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" required />
+          <PasswordInput id="p2" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" required />
         </div>
         {error && <div className="alert error">{error}</div>}
         <button className="btn block" disabled={loading}>{loading ? "Patiente…" : "Enregistrer"}</button>
