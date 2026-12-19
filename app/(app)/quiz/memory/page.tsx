@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Celebration from "@/components/Celebration";
 
 const SYMBOLES = ["🌊", "🌿", "🌙", "🌸", "🐦", "☀️", "🦋", "🌧️", "🐢", "🌻"];
 const NIVEAUX = [
@@ -85,6 +86,7 @@ export default function MemoryPage() {
         ))}
       </div>
 
+      <div style={{ position: "relative" }}>
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${N.cols}, 1fr)`, gap: 10 }}>
         {cartes.map((c, i) => {
           const visible = c.trouvee || ouvertes.includes(i);
@@ -111,11 +113,14 @@ export default function MemoryPage() {
       </div>
 
       {fini && (
-        <div className="alert info stack" style={{ textAlign: "center", gap: "0.5rem" }}>
-          <span>Toutes les paires trouvées en {coups} coups 🌸 Ton esprit s'est posé quelques minutes, c'est déjà beaucoup.</span>
-          <button className="btn small" onClick={rejouer} style={{ alignSelf: "center" }}>Rejouer</button>
-        </div>
+        <Celebration
+          titre="Toutes les paires trouvées !"
+          message={`En ${coups} coups 🌸 Ton esprit s'est posé quelques minutes, c'est déjà beaucoup.`}
+          action="Rejouer 🃏"
+          onAction={rejouer}
+        />
       )}
+      </div>
     </div>
   );
 }

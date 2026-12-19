@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Celebration from "@/components/Celebration";
 
 const COLS = 6;
 const ROWS = 8;
@@ -148,6 +149,7 @@ export default function BullesPage() {
         if (!encore) {
           setManches((m) => m + 1);
           if (son) setTimeout(bravo, 80);
+          navigator.vibrate?.(!n.some((x) => !x.eclatee) ? [30, 60, 30, 60, 60] : 0);
           const suivante = choisirCible(n, cible);
           if (suivante) setTimeout(() => setCible(suivante), 250);
         }
@@ -207,6 +209,7 @@ export default function BullesPage() {
         </div>
       )}
 
+      <div style={{ position: "relative" }}>
       <div
         className="card"
         style={{ display: "grid", gridTemplateColumns: `repeat(${COLS}, 1fr)`, gap: 8, padding: 14, touchAction: "none", userSelect: "none" }}
@@ -246,6 +249,15 @@ export default function BullesPage() {
           );
         })}
       </div>
+      {fini && (
+        <Celebration
+          titre="Bravo, feuille terminée !"
+          message={mode === "couleurs" ? `${manches} couleur${manches > 1 ? "s" : ""} terminée${manches > 1 ? "s" : ""}. Prends une grande inspiration… et relâche.` : "Prends une grande inspiration… et relâche."}
+          action="Une autre feuille 🫧"
+          onAction={nouvelle}
+        />
+      )}
+      </div>
 
       <div className="header-row">
         <span className="muted small">
@@ -256,11 +268,6 @@ export default function BullesPage() {
         <button className="btn secondary small" onClick={nouvelle}>Nouvelle feuille</button>
       </div>
 
-      {fini && (
-        <div className="alert info" style={{ textAlign: "center" }}>
-          Bravo, feuille terminée 🌿 Prends une grande inspiration… et relâche. Une autre ?
-        </div>
-      )}
 
       <style>{`@keyframes secoue { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }`}</style>
     </div>
