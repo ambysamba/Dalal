@@ -4,11 +4,19 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import PasswordInput from "@/components/PasswordInput";
 
-const ERREURS: Record<string, string> = {
-  "Invalid login credentials": "Email ou mot de passe incorrect.",
-  "User already registered": "Un compte existe déjà avec cet email.",
-  "Email not confirmed": "Confirme d'abord ton email (regarde ta boîte de réception).",
-};
+function traduireErreur(msg: string): string {
+  const m = msg.toLowerCase();
+  if (m.includes("invalid login credentials")) return "Email ou mot de passe incorrect.";
+  if (m.includes("already registered") || m.includes("already been registered")) return "Un compte existe déjà avec cet email. Connecte-toi, ou utilise « Mot de passe oublié ? ».";
+  if (m.includes("email not confirmed")) return "Confirme d'abord ton email (regarde ta boîte de réception et les spams).";
+  if (m.includes("rate limit") || m.includes("too many")) return "Trop de tentatives en peu de temps. Attends quelques minutes puis réessaie.";
+  if (m.includes("database error")) return "Erreur de base de données à l'inscription (configuration Supabase à vérifier).";
+  if (m.includes("password") && (m.includes("least") || m.includes("weak") || m.includes("characters"))) return "Mot de passe trop faible : utilise au moins 8 caractères, avec des lettres et des chiffres.";
+  if (m.includes("invalid") && m.includes("email")) return "Adresse email invalide.";
+  if (m.includes("signups not allowed") || m.includes("signup is disabled")) return "Les inscriptions sont désactivées dans Supabase.";
+  if (m.includes("fetch") || m.includes("network")) return "Problème de connexion internet. Réessaie.";
+  return "Erreur : " + msg;
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -64,13 +72,13 @@ export default function LoginPage() {
     const supabase = createClient();
     try {
       if (mode === "login") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
         if (error) throw error;
         router.replace("/");
         router.refresh();
       } else {
         const { data, error } = await supabase.auth.signUp({
-          email,
+          email: email.trim().toLowerCase(),
           password,
           options: {
             data: { prenom: prenom.trim(), nom: nom.trim() },
@@ -88,7 +96,7 @@ export default function LoginPage() {
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      setError(ERREURS[msg] ?? "Une erreur est survenue. Réessaie dans un instant.");
+      setError(traduireErreur(msg));
     } finally {
       setLoading(false);
     }
