@@ -14,6 +14,8 @@ export default function ProfilPage() {
   const [prenom, setPrenom] = useState("");
   const [nom, setNom] = useState("");
   const [msgProfil, setMsgProfil] = useState<Msg>(null);
+  const [ouvrirInfos, setOuvrirInfos] = useState(false);
+  const [sauve, setSauve] = useState({ prenom: "", nom: "" });
   const [mdp, setMdp] = useState("");
   const [mdp2, setMdp2] = useState("");
   const [msgMdp, setMsgMdp] = useState<Msg>(null);
@@ -31,11 +33,15 @@ export default function ProfilPage() {
       setEmail(user.email ?? "");
       if (user.created_at) setDepuis(new Date(user.created_at).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }));
       const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
-      setPrenom(data?.prenom ?? (user.user_metadata?.prenom as string) ?? "");
-      setNom(data?.nom ?? (user.user_metadata?.nom as string) ?? "");
+      const p = data?.prenom ?? (user.user_metadata?.prenom as string) ?? "";
+      const n = data?.nom ?? (user.user_metadata?.nom as string) ?? "";
+      setPrenom(p);
+      setNom(n);
+      setSauve({ prenom: p, nom: n });
     })();
   }, []);
 
+  const modifie = prenom.trim() !== sauve.prenom.trim() || nom.trim() !== sauve.nom.trim();
   const initiales = ((prenom[0] ?? "") + (nom[0] ?? "")).toUpperCase() || "🙂";
 
   async function enregistrerProfil(e: React.FormEvent) {
@@ -46,8 +52,15 @@ export default function ProfilPage() {
     const { data: { user } } = await supabase.auth.getUser();
     const { error } = await supabase.from("profiles").update({ prenom: prenom.trim(), nom: nom.trim() }).eq("id", user!.id);
     setBusy(false);
-    setMsgProfil(error ? { type: "error", text: "Enregistrement impossible. Réessaie." } : { type: "info", text: "Profil mis à jour ✅" });
-    if (!error) router.refresh();
+    if (error) {
+      setMsgProfil({ type: "error", text: "Enregistrement impossible. Réessaie." });
+      return;
+    }
+    setSauve({ prenom: prenom.trim(), nom: nom.trim() });
+    setOuvrirInfos(false);
+    setMsgProfil({ type: "info", text: "Profil mis à jour ✅" });
+    setTimeout(() => setMsgProfil(null), 3000);
+    router.refresh();
   }
 
   async function changerMdp(e: React.FormEvent) {
@@ -92,43 +105,65 @@ export default function ProfilPage() {
     <div className="stack">
       <h1>Mon profil</h1>
 
-      <div className="card" style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-        <div
-          aria-hidden
-          style={{
-            width: 60, height: 60, borderRadius: "50%", flexShrink: 0,
-            background: "var(--primary)", color: "#fff", display: "flex",
-            alignItems: "center", justifyContent: "center", fontSize: "1.4rem", fontWeight: 700,
-          }}
+      <div className="card stack" style={{ gap: ouvrirInfos ? "1rem" : 0 }}>
+        <button
+          type="button"
+          onClick={() => setOuvrirInfos(!ouvrirInfos)}
+          aria-expanded={ouvrirInfos}
+          style={{ all: "unset", cursor: "pointer", display: "flex", alignItems: "center", gap: "1rem" }}
         >
-          {initiales}
-        </div>
-        <div style={{ minWidth: 0 }}>
-          <strong style={{ fontSize: "1.1rem" }}>{[prenom, nom].filter(Boolean).join(" ") || "—"}</strong>
-          <div className="muted small" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{email}</div>
-          {depuis && <div className="muted small">Membre depuis {depuis}</div>}
-        </div>
+          <div
+            aria-hidden
+            style={{
+              width: 60, height: 60, borderRadius: "50%", flexShrink: 0,
+              background: "linear-gradient(135deg, var(--primary), var(--primary-2))", color: "#fff", display: "flex",
+              alignItems: "center", justifyContent: "center", fontSize: "1.4rem", fontWeight: 700, boxShadow: "var(--glow)",
+            }}
+          >
+            {initiales}
+          </div>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <strong style={{ fontSize: "1.1rem" }}>{[sauve.prenom, sauve.nom].filter(Boolean).join(" ") || "—"}</strong>
+            <div className="muted small" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{email}</div>
+            {depuis && <div className="muted small">Membre depuis {depuis}</div>}
+          </div>
+          <span className="muted small" style={{ flexShrink: 0 }}>{ouvrirInfos ? "▲" : "Modifier ▼"}</span>
+        </button>
+
+        {ouvrirInfos && (
+          <form className="stack" onSubmit={enregistrerProfil} style={{ gap: "0.8rem", borderTop: "1px solid var(--border)", paddingTop: "1rem" }}>
+            <div className="grid2">
+              <div>
+                <label htmlFor="prenom">Prénom</label>
+                <input id="prenom" value={prenom} onChange={(e) => setPrenom(e.target.value)} autoComplete="given-name" />
+              </div>
+              <div>
+                <label htmlFor="nom">Nom</label>
+                <input id="nom" value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="family-name" />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="email">Email</label>
+              <input id="email" value={email} disabled />
+            </div>
+            {modifie && (
+              <div className="grid2">
+                <button
+                  type="button"
+                  className="btn secondary"
+                  onClick={() => { setPrenom(sauve.prenom); setNom(sauve.nom); setOuvrirInfos(false); }}
+                >
+                  Annuler
+                </button>
+                <button className="btn" disabled={busy || !prenom.trim()}>{busy ? "…" : "Enregistrer"}</button>
+              </div>
+            )}
+            {msgProfil?.type === "error" && <div className="alert error">{msgProfil.text}</div>}
+          </form>
+        )}
       </div>
 
-      <form className="card stack" onSubmit={enregistrerProfil} style={{ gap: "0.8rem" }}>
-        <h2 style={{ margin: 0 }}>Mes informations</h2>
-        <div className="grid2">
-          <div>
-            <label htmlFor="prenom">Prénom</label>
-            <input id="prenom" value={prenom} onChange={(e) => setPrenom(e.target.value)} autoComplete="given-name" />
-          </div>
-          <div>
-            <label htmlFor="nom">Nom</label>
-            <input id="nom" value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="family-name" />
-          </div>
-        </div>
-        <div>
-          <label htmlFor="email">Email</label>
-          <input id="email" value={email} disabled />
-        </div>
-        {msgProfil && <div className={`alert ${msgProfil.type}`}>{msgProfil.text}</div>}
-        <button className="btn block" disabled={busy}>Enregistrer</button>
-      </form>
+      {msgProfil?.type === "info" && <div className="alert info">{msgProfil.text}</div>}
 
       <div className="card stack" style={{ gap: "0.8rem" }}>
         <button type="button" onClick={() => setOuvrirMdp(!ouvrirMdp)} style={{ all: "unset", cursor: "pointer", display: "flex", justifyContent: "space-between" }}>
