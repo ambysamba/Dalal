@@ -14,7 +14,12 @@ export default async function Home() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const { data: profil } = await supabase.from("profiles").select("prenom").eq("id", user!.id).maybeSingle();
+  const { data: profil } = await supabase.from("profiles").select("*").eq("id", user!.id).maybeSingle();
+  let photo: string | null = null;
+  if (profil?.avatar_path) {
+    const { data } = await supabase.storage.from("avatars").createSignedUrl(profil.avatar_path, 60 * 60);
+    photo = data?.signedUrl ?? null;
+  }
   const prenom = profil?.prenom || "";
 
   return (
@@ -25,8 +30,8 @@ export default async function Home() {
             <p className="muted small" style={{ margin: 0, fontWeight: 600 }}>{salutation()} 🌿</p>
             <h1 style={{ margin: "0.2rem 0 0.4rem", fontSize: "2rem" }}>{prenom || "Bienvenue"}</h1>
           </div>
-          <Link href="/profil" aria-label="Mon profil" style={{ width: 44, height: 44, borderRadius: "50%", background: "rgba(255,255,255,0.25)", border: "1px solid rgba(255,255,255,0.4)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800 }}>
-            {(prenom[0] || "🙂").toUpperCase()}
+          <Link href="/profil" aria-label="Mon profil" style={{ width: 44, height: 44, borderRadius: "50%", background: "rgba(255,255,255,0.25)", border: "1px solid rgba(255,255,255,0.4)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, overflow: "hidden", flexShrink: 0 }}>
+            {photo ? <img src={photo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : (prenom[0] || "🙂").toUpperCase()}
           </Link>
         </div>
         <p style={{ margin: 0, fontSize: "1.05rem" }}>Comment te sens-tu aujourd'hui ?</p>

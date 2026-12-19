@@ -26,6 +26,7 @@ export default function Confidentialite() {
         <div className="card stack">
           <h2>2. Données que nous collectons</h2>
           <p><b>Compte :</b> prénom, nom, adresse email et mot de passe (stocké sous forme chiffrée, jamais lisible par nous).</p>
+          <p><b>Photo de profil (facultative) :</b> si tu en ajoutes une, elle est réduite sur ton téléphone puis stockée dans un espace privé. Elle n'est visible que par toi. Tu peux la retirer à tout moment depuis ton profil.</p>
           <p><b>Suivi santé :</b> les mesures que tu choisis de saisir — tension artérielle, poids, taille, heures de sommeil, quantité d'eau.</p>
           <p><b>Quiz :</b> le score de chaque quiz et sa date (pas le détail de tes réponses).</p>
           <p>
@@ -40,7 +41,7 @@ export default function Confidentialite() {
             la reconnaissance vocale peut être traitée par Google (Android/Chrome) ou Apple (iPhone/Safari).
           </p>
           <p><b>Sons :</b> générés directement sur ton appareil, aucune donnée n'est collectée.</p>
-          <p>Nous ne collectons ni ta localisation, ni tes contacts, ni tes photos, et nous n'utilisons aucun traceur publicitaire.</p>
+          <p>Nous ne collectons ni ta localisation, ni tes contacts, ni tes autres photos, et nous n'utilisons aucun traceur publicitaire.</p>
         </div>
 
         <div className="card stack">

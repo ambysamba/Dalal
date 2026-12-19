@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import PasswordInput from "@/components/PasswordInput";
+import { envoyerAvatar, retirerAvatar, urlAvatar } from "@/lib/avatar";
 
 type Msg = { type: "error" | "info"; text: string } | null;
 
@@ -24,6 +25,12 @@ export default function ProfilPage() {
   const [confirmSuppr, setConfirmSuppr] = useState("");
   const [msgSuppr, setMsgSuppr] = useState<Msg>(null);
   const [busy, setBusy] = useState(false);
+  const [userId, setUserId] = useState("");
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [msgPhoto, setMsgPhoto] = useState<Msg>(null);
+  const [menuPhoto, setMenuPhoto] = useState(false);
+  const fichierRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const supabase = createClient();
@@ -31,6 +38,7 @@ export default function ProfilPage() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
       setEmail(user.email ?? "");
+      setUserId(user.id);
       if (user.created_at) setDepuis(new Date(user.created_at).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }));
       const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
       const p = data?.prenom ?? (user.user_metadata?.prenom as string) ?? "";
@@ -38,6 +46,7 @@ export default function ProfilPage() {
       setPrenom(p);
       setNom(n);
       setSauve({ prenom: p, nom: n });
+      setPhoto(await urlAvatar(data?.avatar_path));
     })();
   }, []);
 
@@ -61,6 +70,38 @@ export default function ProfilPage() {
     setMsgProfil({ type: "info", text: "Profil mis à jour ✅" });
     setTimeout(() => setMsgProfil(null), 3000);
     router.refresh();
+  }
+
+  async function choisirPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    setMenuPhoto(false);
+    if (!f || !userId) return;
+    if (!f.type.startsWith("image/")) return setMsgPhoto({ type: "error", text: "Choisis une image." });
+    if (f.size > 15 * 1024 * 1024) return setMsgPhoto({ type: "error", text: "Image trop lourde (15 Mo max)." });
+    setMsgPhoto(null);
+    setPhotoBusy(true);
+    try {
+      const path = await envoyerAvatar(userId, f);
+      setPhoto(await urlAvatar(path));
+      router.refresh();
+    } catch {
+      setMsgPhoto({ type: "error", text: "Envoi impossible. Vérifie ta connexion et réessaie." });
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  async function supprimerPhoto() {
+    setMenuPhoto(false);
+    setPhotoBusy(true);
+    try {
+      await retirerAvatar(userId);
+      setPhoto(null);
+      router.refresh();
+    } finally {
+      setPhotoBusy(false);
+    }
   }
 
   async function changerMdp(e: React.FormEvent) {
@@ -90,6 +131,7 @@ export default function ProfilPage() {
     setMsgSuppr(null);
     setBusy(true);
     const supabase = createClient();
+    try { if (userId) await retirerAvatar(userId); } catch {}
     const { error } = await supabase.rpc("delete_my_account");
     if (error) {
       setBusy(false);
@@ -112,16 +154,35 @@ export default function ProfilPage() {
           aria-expanded={ouvrirInfos}
           style={{ all: "unset", cursor: "pointer", display: "flex", alignItems: "center", gap: "1rem" }}
         >
-          <div
-            aria-hidden
-            style={{
-              width: 60, height: 60, borderRadius: "50%", flexShrink: 0,
-              background: "linear-gradient(135deg, var(--primary), var(--primary-2))", color: "#fff", display: "flex",
-              alignItems: "center", justifyContent: "center", fontSize: "1.4rem", fontWeight: 700, boxShadow: "var(--glow)",
-            }}
+          <span
+            role="button"
+            tabIndex={0}
+            aria-label={photo ? "Changer ma photo" : "Ajouter une photo"}
+            onClick={(e) => { e.stopPropagation(); if (photo) setMenuPhoto(!menuPhoto); else fichierRef.current?.click(); }}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); fichierRef.current?.click(); } }}
+            style={{ position: "relative", flexShrink: 0, cursor: "pointer" }}
           >
-            {initiales}
-          </div>
+            <span
+              style={{
+                width: 68, height: 68, borderRadius: "50%", overflow: "hidden",
+                background: "linear-gradient(135deg, var(--primary), var(--primary-2))", color: "#fff", display: "flex",
+                alignItems: "center", justifyContent: "center", fontSize: "1.5rem", fontWeight: 700, boxShadow: "var(--glow)",
+                border: "2px solid var(--glass-border)", opacity: photoBusy ? 0.5 : 1,
+              }}
+            >
+              {photo ? <img src={photo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : initiales}
+            </span>
+            <span
+              aria-hidden
+              style={{
+                position: "absolute", right: -2, bottom: -2, width: 26, height: 26, borderRadius: "50%",
+                background: "var(--surface-strong)", border: "1px solid var(--glass-border)", display: "flex",
+                alignItems: "center", justifyContent: "center", fontSize: "0.8rem", boxShadow: "var(--shadow-sm)",
+              }}
+            >
+              {photoBusy ? "⏳" : "📷"}
+            </span>
+          </span>
           <div style={{ minWidth: 0, flex: 1 }}>
             <strong style={{ fontSize: "1.1rem" }}>{[sauve.prenom, sauve.nom].filter(Boolean).join(" ") || "—"}</strong>
             <div className="muted small" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{email}</div>
@@ -129,6 +190,16 @@ export default function ProfilPage() {
           </div>
           <span className="muted small" style={{ flexShrink: 0 }}>{ouvrirInfos ? "▲" : "Modifier ▼"}</span>
         </button>
+
+        <input ref={fichierRef} type="file" accept="image/*" onChange={choisirPhoto} style={{ display: "none" }} />
+        {menuPhoto && (
+          <div className="chips" style={{ marginTop: "0.8rem" }}>
+            <button type="button" className="chip on" onClick={() => fichierRef.current?.click()}>📷 Changer la photo</button>
+            <button type="button" className="chip" onClick={supprimerPhoto}>🗑 Retirer</button>
+            <button type="button" className="chip" onClick={() => setMenuPhoto(false)}>Annuler</button>
+          </div>
+        )}
+        {msgPhoto && <div className={`alert ${msgPhoto.type}`} style={{ marginTop: "0.8rem" }}>{msgPhoto.text}</div>}
 
         {ouvrirInfos && (
           <form className="stack" onSubmit={enregistrerProfil} style={{ gap: "0.8rem", borderTop: "1px solid var(--border)", paddingTop: "1rem" }}>
