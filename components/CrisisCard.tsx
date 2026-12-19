@@ -11,9 +11,12 @@ export default function CrisisCard({ compact = false }: { compact?: boolean }) {
         <a className="chip" href="tel:18">Pompiers · 18</a>
         <a className="chip" href="tel:17">Police · 17</a>
       </div>
+      <p className="small" style={{ margin: "0.6rem 0 0" }}>
+        <a href="/urgences">🏥 Voir les hôpitaux et cliniques ouverts 24h/24 →</a>
+      </p>
       {!compact && (
-        <p className="muted small" style={{ margin: "0.6rem 0 0" }}>
-          Tu peux aussi te rendre aux urgences de l'hôpital le plus proche ou en parler à une personne de confiance.
+        <p className="muted small" style={{ margin: "0.4rem 0 0" }}>
+          Tu peux aussi en parler à une personne de confiance.
         </p>
       )}
     </div>

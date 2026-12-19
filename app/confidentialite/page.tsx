@@ -49,7 +49,7 @@ export default function Confidentialite() {
             Uniquement pour faire fonctionner l'application : te connecter, afficher ton historique et tes graphiques,
             répondre à tes messages et te permettre de retrouver tes conversations passées. Tes données ne sont <b>jamais vendues</b>, ni utilisées pour de la publicité.
           </p>
-          <p>Base légale : ton consentement, donné lors de la création du compte. Tu peux le retirer à tout moment en demandant la suppression de ton compte.</p>
+          <p>Base légale : ton consentement, donné lors de la création du compte. Tu peux le retirer à tout moment en supprimant ton compte depuis l'onglet « Profil ».</p>
         </div>
 
         <div className="card stack">
@@ -63,7 +63,7 @@ export default function Confidentialite() {
 
         <div className="card stack">
           <h2>5. Durée de conservation</h2>
-          <p>Tes données sont conservées tant que ton compte existe. Tu peux supprimer une mesure depuis l'écran Suivi et une conversation depuis l'historique du chat, à tout moment. Pour supprimer ton compte et toutes tes données, écris-nous à <a href={`mailto:${CONTACT}`}>{CONTACT}</a> : la suppression est faite sous 30 jours.</p>
+          <p>Tes données sont conservées tant que ton compte existe. Tu peux supprimer une mesure depuis l'écran Suivi et une conversation depuis l'historique du chat, à tout moment. Pour supprimer ton compte et toutes tes données, va dans « Profil » → « Supprimer mon compte » : l'effacement est immédiat et définitif. Tu peux aussi nous écrire à <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
         </div>
 
         <div className="card stack">

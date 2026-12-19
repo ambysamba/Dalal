@@ -117,3 +117,25 @@ create policy "msg: insert perso" on public.messages for insert with check (
   auth.uid() = user_id
   and exists (select 1 from public.conversations c where c.id = conversation_id and c.user_id = auth.uid())
 );
+
+
+-- Migration 004 : permet à un utilisateur de supprimer son propre compte (exigé par Google Play)
+-- Toutes ses données (profil, suivi, quiz, conversations) sont effacées en cascade.
+-- À exécuter dans Supabase > SQL Editor (peut être relancé sans erreur)
+
+create or replace function public.delete_my_account()
+returns void
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Non connecté';
+  end if;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

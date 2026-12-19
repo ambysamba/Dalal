@@ -35,6 +35,9 @@ export default function LoginPage() {
     if (q.get("erreur") === "lien") {
       setError("Ce lien a expiré ou a déjà été utilisé. Redemande-en un nouveau avec « Mot de passe oublié ? ».");
     }
+    if (q.get("info") === "supprime") {
+      setInfo("Ton compte et tes données ont été supprimés. Prends soin de toi 🌿");
+    }
     if (q.get("info") === "mdp") {
       setInfo("Mot de passe modifié ✅ Connecte-toi avec ton nouveau mot de passe.");
     }

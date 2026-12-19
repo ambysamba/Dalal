@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import LogoutButton from "@/components/LogoutButton";
 import CrisisCard from "@/components/CrisisCard";
 
 function salutation() {
@@ -28,7 +27,7 @@ export default async function Home() {
           </h1>
           <p className="muted">Comment te sens-tu aujourd'hui ?</p>
         </div>
-        <LogoutButton />
+        <Link href="/profil" className="btn ghost small" aria-label="Mon profil">👤</Link>
       </div>
 
       <div className="grid2">
