@@ -108,8 +108,8 @@ export default function LoginPage() {
   return (
     <main className="container" style={{ paddingBottom: "2rem", minHeight: "100dvh", display: "flex", flexDirection: "column", justifyContent: "center" }}>
       <div style={{ textAlign: "center", marginBottom: "1.5rem" }}>
-        <img src="/icons/icon-192.png" alt="" width={72} height={72} style={{ borderRadius: 20 }} />
-        <h1 style={{ marginTop: "0.75rem" }}>Dalal</h1>
+        <img src="/icons/icon-192.png" alt="" width={80} height={80} style={{ borderRadius: 24, boxShadow: "var(--glow)" }} />
+        <h1 style={{ marginTop: "0.9rem", fontSize: "2.3rem" }}>Dalal</h1>
         <p className="muted">Un espace calme pour prendre soin de toi.</p>
       </div>
 

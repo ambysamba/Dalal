@@ -11,7 +11,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2f6f62",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eef4f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1412" },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -21,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr">
       <body>
+        <div className="bg-orbs" aria-hidden="true"><span /><span /><span /></div>
         {children}
         <RegisterSW />
       </body>

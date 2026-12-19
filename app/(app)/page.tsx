@@ -19,15 +19,20 @@ export default async function Home() {
 
   return (
     <div className="stack">
-      <div className="header-row">
-        <div>
-          <h1>
-            {salutation()}
-            {prenom ? `, ${prenom}` : ""} 🌿
-          </h1>
-          <p className="muted">Comment te sens-tu aujourd'hui ?</p>
+      <div className="hero">
+        <div className="header-row" style={{ alignItems: "flex-start" }}>
+          <div>
+            <p className="muted small" style={{ margin: 0, fontWeight: 600 }}>{salutation()} 🌿</p>
+            <h1 style={{ margin: "0.2rem 0 0.4rem", fontSize: "2rem" }}>{prenom || "Bienvenue"}</h1>
+          </div>
+          <Link href="/profil" aria-label="Mon profil" style={{ width: 44, height: 44, borderRadius: "50%", background: "rgba(255,255,255,0.25)", border: "1px solid rgba(255,255,255,0.4)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800 }}>
+            {(prenom[0] || "🙂").toUpperCase()}
+          </Link>
         </div>
-        <Link href="/profil" className="btn ghost small" aria-label="Mon profil">👤</Link>
+        <p style={{ margin: 0, fontSize: "1.05rem" }}>Comment te sens-tu aujourd'hui ?</p>
+        <Link href="/chat" className="btn" style={{ marginTop: "1rem", background: "rgba(255,255,255,0.95)", color: "var(--primary)", boxShadow: "0 6px 18px rgba(0,0,0,0.12)" }}>
+          💬 En parler avec Dalal
+        </Link>
       </div>
 
       <div className="grid2">
