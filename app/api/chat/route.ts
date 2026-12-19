@@ -83,7 +83,7 @@ export async function POST(req: Request) {
 function messageErreur(e: unknown): string {
   const status = e instanceof Anthropic.APIError ? e.status : undefined;
   const detail = e instanceof Error ? e.message : String(e);
-  if (status === 401) return "(Configuration : la clé ANTHROPIC_API_KEY est refusée. Ouvre /api/diag pour le détail.)";
+  if (status === 401) return "(Configuration : la clé ANTHROPIC_API_KEY est refusée. Vérifie-la dans Vercel.)";
   if (status === 403) return "(Configuration : cette clé n'a pas accès au modèle demandé.)";
   if (status === 404) return `(Configuration : le modèle « ${MODEL} » est introuvable.)`;
   if (status === 400 && /workspace/i.test(detail))
