@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import CrisisCard from "@/components/CrisisCard";
+import MicButton from "@/components/MicButton";
+import ListenButton from "@/components/ListenButton";
 import { createClient } from "@/lib/supabase/client";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -35,6 +37,7 @@ export default function ChatPage() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [alerte, setAlerte] = useState(false);
+  const baseDictee = useRef("");
   const endRef = useRef<HTMLDivElement>(null);
 
   const chargerConvs = useCallback(async () => {
@@ -193,6 +196,9 @@ export default function ChatPage() {
         {messages.map((m, i) => (
           <div key={i} className={`bubble ${m.role === "user" ? "user" : "bot"}`}>
             {m.content || <span className="muted">…</span>}
+            {m.role === "assistant" && m.content && !(loading && i === messages.length - 1) && (
+              <div><ListenButton texte={m.content} /></div>
+            )}
           </div>
         ))}
         <div ref={endRef} />
@@ -228,6 +234,13 @@ export default function ChatPage() {
             rows={1}
             maxLength={2000}
             aria-label="Message"
+          />
+          <MicButton
+            disabled={loading}
+            onStart={() => {
+              baseDictee.current = input.trim() ? input.trimEnd() + " " : "";
+            }}
+            onText={(t) => setInput((baseDictee.current + t).trimStart())}
           />
           <button className="btn" disabled={loading || !input.trim()} aria-label="Envoyer">
             ➤

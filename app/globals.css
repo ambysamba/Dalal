@@ -153,3 +153,10 @@ input[type="range"] { padding: 0; accent-color: var(--primary); background: tran
 .stat b { font-size: 1.35rem; }
 
 .header-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+
+/* Micro en écoute */
+.mic.ecoute { animation: pulse 1.2s ease-in-out infinite; color: #fff; }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(180, 73, 63, 0.5); }
+  50% { box-shadow: 0 0 0 10px rgba(180, 73, 63, 0); }
+}

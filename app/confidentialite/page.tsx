@@ -34,6 +34,11 @@ export default function Confidentialite() {
             Tu peux supprimer une conversation à tout moment depuis l'onglet « Parler » → « Historique » : elle est alors
             effacée définitivement. Les échanges qui échouent (erreur technique) ne sont pas enregistrés.
           </p>
+          <p>
+            <b>Dictée vocale et lecture à voix haute :</b> elles utilisent les fonctions vocales de ton téléphone ou de
+            ton navigateur. Dalal n'enregistre pas ta voix ; seul le texte obtenu est envoyé au chat. Selon ton appareil,
+            la reconnaissance vocale peut être traitée par Google (Android/Chrome) ou Apple (iPhone/Safari).
+          </p>
           <p><b>Sons :</b> générés directement sur ton appareil, aucune donnée n'est collectée.</p>
           <p>Nous ne collectons ni ta localisation, ni tes contacts, ni tes photos, et nous n'utilisons aucun traceur publicitaire.</p>
         </div>
