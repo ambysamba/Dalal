@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { SOUNDS, useSounds } from "@/components/SoundEngine";
+import ConseilsSante from "@/components/ConseilsSante";
 
 const TIMERS = [10, 20, 30, 60];
 
@@ -82,6 +83,8 @@ export default function SonsPage() {
           Tout arrêter
         </button>
       )}
+
+      <ConseilsSante />
     </div>
   );
 }
