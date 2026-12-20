@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { createClient } from "@/lib/supabase/client";
+import Medicaments from "@/components/Medicaments";
 
 type Entry = {
   id: number;
@@ -31,6 +32,11 @@ export default function SuiviPage() {
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ type: "error" | "info"; text: string } | null>(null);
   const [open, setOpen] = useState(true);
+  const [onglet, setOnglet] = useState<"mesures" | "meds">("mesures");
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("onglet") === "medicaments") setOnglet("meds");
+  }, []);
 
   const load = useCallback(async () => {
     const { data } = await createClient()
@@ -118,8 +124,17 @@ export default function SuiviPage() {
     <div className="stack">
       <div>
         <h1>Suivi santé</h1>
-        <p className="muted">Note tes mesures régulièrement pour voir leur évolution.</p>
+        <p className="muted" style={{ margin: 0 }}>
+          {onglet === "mesures" ? "Note tes mesures régulièrement pour voir leur évolution." : "Tes traitements, tes heures de prise et tes rappels."}
+        </p>
       </div>
+
+      <div className="chips">
+        <button className={`chip ${onglet === "mesures" ? "on" : ""}`} onClick={() => setOnglet("mesures")}>📈 Mesures</button>
+        <button className={`chip ${onglet === "meds" ? "on" : ""}`} onClick={() => setOnglet("meds")}>💊 Médicaments</button>
+      </div>
+
+      {onglet === "meds" ? <Medicaments /> : (<>
 
       <div className="grid2">
         <div className="card stat">
@@ -261,6 +276,7 @@ export default function SuiviPage() {
       <p className="muted small">
         Ces repères sont généraux. Pour toute valeur inhabituelle ou inquiétante, demande l'avis d'un médecin.
       </p>
+      </>)}
     </div>
   );
 }

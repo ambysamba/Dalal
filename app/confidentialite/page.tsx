@@ -28,6 +28,7 @@ export default function Confidentialite() {
           <p><b>Compte :</b> prénom, nom, adresse email et mot de passe (stocké sous forme chiffrée, jamais lisible par nous).</p>
           <p><b>Photo de profil (facultative) :</b> si tu en ajoutes une, elle est réduite sur ton téléphone puis stockée dans un espace privé. Elle n'est visible que par toi. Tu peux la retirer à tout moment depuis ton profil.</p>
           <p><b>Suivi santé :</b> les mesures que tu choisis de saisir — tension artérielle, poids, taille, heures de sommeil, quantité d'eau.</p>
+          <p><b>Médicaments :</b> les traitements que tu choisis de noter (nom, dose, mode d'emploi, heures de prise, dates) et les prises que tu coches. Ce sont des données de santé : elles ne sont visibles que par toi. Les rappels « Ajouter au calendrier » créent un fichier qui reste sur ton téléphone.</p>
           <p><b>Quiz :</b> le score de chaque quiz et sa date (pas le détail de tes réponses).</p>
           <p>
             <b>Conversations avec le chatbot :</b> tes messages et les réponses de Dalal sont
@@ -64,7 +65,7 @@ export default function Confidentialite() {
 
         <div className="card stack">
           <h2>5. Durée de conservation</h2>
-          <p>Tes données sont conservées tant que ton compte existe. Tu peux supprimer une mesure depuis l'écran Suivi et une conversation depuis l'historique du chat, à tout moment. Pour supprimer ton compte et toutes tes données, va dans « Profil » → « Supprimer mon compte » : l'effacement est immédiat et définitif. Tu peux aussi nous écrire à <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
+          <p>Tes données sont conservées tant que ton compte existe. Tu peux supprimer une mesure ou un médicament depuis l'écran Suivi, et une conversation depuis l'historique du chat, à tout moment. Pour supprimer ton compte et toutes tes données, va dans « Profil » → « Supprimer mon compte » : l'effacement est immédiat et définitif. Tu peux aussi nous écrire à <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
         </div>
 
         <div className="card stack">

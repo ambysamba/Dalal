@@ -93,4 +93,16 @@ export const CLINIQUES: Lieu[] = [
   },
 ];
 
+// Pharmacies signalées ouvertes 24h/24, 7j/7 par au moins deux annuaires (Pharmanuit, Pikabou, Dimomed, Google Maps).
+// Les gardes tournent chaque semaine : toujours appeler avant de se déplacer.
+export const PHARMACIES: Lieu[] = [
+  { nom: "Pharmacie Cheikh Ahmadou Bamba", tel: ["33 848 35 75"], adresse: "95, avenue Place 116 (rue Mangin), Plateau", info: "Ouverte 24h/24, 7j/7", zone: "Plateau" },
+  { nom: "Pharmacie Anna Kadet", tel: ["33 849 50 90"], adresse: "Route de la Corniche Est, face à l'hôpital Le Dantec, Plateau", info: "Ouverte 24h/24, 7j/7", zone: "Plateau" },
+  { nom: "Pharmacie Aimé Césaire", tel: ["33 825 44 23"], adresse: "Rue FN 20, Fann", info: "Ouverte 24h/24, 7j/7", zone: "Fann" },
+  { nom: "Pharmacie Demba Koïta", tel: ["33 825 79 79"], adresse: "Immeuble Helysée, 1 rue MZ 83, Mermoz", info: "Ouverte 24h/24, 7j/7", zone: "Mermoz" },
+  { nom: "Pharmacie de l'Emmanuel", tel: ["33 864 44 03"], adresse: "Rue GD 26, Grand Dakar", info: "Ouverte 24h/24, 7j/7", zone: "Grand Dakar" },
+  { nom: "Pharmacie de la Renaissance", tel: ["33 860 24 82"], adresse: "Avenue Cheikh Anta Diop, vers la mairie, Ouakam", info: "Ouverte 24h/24, 7j/7", zone: "Ouakam" },
+  { nom: "Pharmacie des Mamelles", tel: ["33 820 56 65"], adresse: "Rond-point des Mamelles, Ouakam", info: "Ouverte 24h/24, 7j/7", zone: "Ouakam" },
+];
+
 export const telHref = (t: string) => "tel:" + (t.length <= 4 ? t : "+221" + t.replace(/\s/g, ""));

@@ -145,7 +145,10 @@ export default function ProfilPage() {
 
   return (
     <div className="stack">
-      <h1>Mon profil</h1>
+      <div className="header-row">
+        <Link href="/" className="btn ghost small">← Accueil</Link>
+      </div>
+      <h1 style={{ marginTop: "-0.5rem" }}>Mon profil</h1>
 
       <div className="card stack" style={{ gap: ouvrirInfos ? "1rem" : 0 }}>
         <button
@@ -261,6 +264,7 @@ export default function ProfilPage() {
         {[
           { href: "/urgences", label: "🏥 Urgences et hôpitaux 24h/24" },
           { href: "/suivi", label: "📈 Mon suivi santé" },
+          { href: "/suivi?onglet=medicaments", label: "💊 Mes médicaments" },
           { href: "/confidentialite", label: "🔐 Politique de confidentialité" },
         ].map((l, i) => (
           <Link key={l.href} href={l.href} style={{ padding: "0.95rem 1.1rem", color: "var(--text)", borderTop: i ? "1px solid var(--border)" : "none", display: "flex", justifyContent: "space-between" }}>

@@ -59,7 +59,7 @@ export default async function Home() {
         <Link href="/suivi" className="tile">
           <span className="emoji">📈</span>
           <strong>Suivi santé</strong>
-          <span className="muted small">Tension, poids, sommeil, eau</span>
+          <span className="muted small">Mesures et médicaments</span>
         </Link>
       </div>
 
