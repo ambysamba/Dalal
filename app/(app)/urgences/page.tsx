@@ -73,16 +73,6 @@ export default function UrgencesPage() {
       {PHARMACIES.map((l) => (
         <Carte key={l.nom} l={l} />
       ))}
-      <div className="card small stack" style={{ gap: "0.4rem" }}>
-        <strong>🌙 Pharmacies de garde de la semaine</strong>
-        <span className="muted">
-          En plus de celles-ci, d'autres pharmacies assurent la garde à tour de rôle chaque semaine (la nuit, le dimanche et
-          les jours fériés). La liste est affichée sur la porte de toute pharmacie fermée.
-        </span>
-        <a className="chip" style={{ alignSelf: "flex-start" }} href="https://senego.com/services/pharmacie-de-garde" target="_blank" rel="noopener noreferrer">
-          🔎 Voir les gardes de la semaine
-        </a>
-      </div>
 
       <p className="muted small">
         Numéros vérifiés le {VERIFIE_LE}. Ils peuvent changer : si un numéro ne répond pas, appelle le 1515.
