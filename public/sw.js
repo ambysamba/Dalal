@@ -1,6 +1,6 @@
 // Service worker minimal : rend l'app installable et garde la coquille en cache.
 // Les données personnelles (API, Supabase) ne sont jamais mises en cache.
-const CACHE = "dalal-v1";
+const CACHE = "dalal-v2";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/icons/icon-192.png"])));
